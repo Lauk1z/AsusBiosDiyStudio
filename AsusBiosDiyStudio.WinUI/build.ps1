@@ -31,7 +31,7 @@ foreach ($directory in @('runtime', 'tools', 'scripts')) { New-Item -ItemType Di
 Copy-Item -LiteralPath (Join-Path $RuntimeDirectory 'runtime\node.exe') -Destination (Join-Path $dist 'runtime\node.exe')
 Copy-Item -LiteralPath (Join-Path $RuntimeDirectory 'tools\UEFIExtract.exe') -Destination (Join-Path $dist 'tools\UEFIExtract.exe')
 Copy-Item -LiteralPath (Join-Path $RuntimeDirectory 'tools\UEFIReplace.exe') -Destination (Join-Path $dist 'tools\UEFIReplace.exe')
-foreach ($name in @('unpack_asus_ui_bundle.mjs', 'replace_ui_bundle_images.mjs', 'inventory_amitse_diy_colors.mjs', 'patch_amitse_diy_colors.mjs')) {
+foreach ($name in @('ui_bundle.mjs', 'unpack_asus_ui_bundle.mjs', 'replace_ui_bundle_images.mjs', 'inventory_amitse_diy_colors.mjs', 'patch_amitse_diy_colors.mjs')) {
     Copy-Item -LiteralPath (Join-Path $workspaceRoot "tools\$name") -Destination (Join-Path $dist "scripts\$name")
 }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'README.md') -Destination (Join-Path $dist 'README.md')

@@ -202,7 +202,8 @@ namespace AsusBiosDiyStudio.WinUI
             {
                 ImageResourceItem selected = SelectedImage; if (selected == null) return;
                 FileSavePicker picker = new() { SuggestedFileName = "ui-" + selected.Index.ToString("D4") };
-                picker.FileTypeChoices.Add("PNG 图片", new List<string> { ".png" }); InitializePicker(picker);
+                string extension = Path.GetExtension(selected.Entry.FilePath);
+                picker.FileTypeChoices.Add(extension == ".jpg" ? "JPEG 图片" : "PNG 图片", new List<string> { extension }); InitializePicker(picker);
                 var file = await picker.PickSaveFileAsync();
                 if (file != null) { File.Copy(selected.Entry.FilePath, file.Path, true); SetStatus("原图已导出：" + file.Path); }
             });

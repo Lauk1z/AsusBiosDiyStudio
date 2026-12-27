@@ -1,6 +1,6 @@
 # ASUS BIOS DIY Studio — WinUI 3
 
-v2.0.0 是原生 WinUI 3 桌面应用，使用 Windows App SDK 2.5.1、XAML 和 .NET 10。
+v2.0.1 是原生 WinUI 3 桌面应用，使用 Windows App SDK 2.5.1、XAML 和 .NET 10。
 没有 WinForms 窗口、XAML Islands、WebView 或自绘 WinUI 仿制控件。
 
 ## 运行
@@ -12,7 +12,7 @@ v2.0.0 是原生 WinUI 3 桌面应用，使用 Windows App SDK 2.5.1、XAML 和 
 
 - 源 BIOS、可选参考 BIOS；选择 UI 图片、启动 Logo、主题色扫描范围。
 - 原生 `NavigationView`、虚拟化 `GridView`、`ListView`、`ComboBox`、`ContentDialog` 和 `ColorPicker`。
-- 图片索引、尺寸和对比预览；自定义图片、同索引参考图片、原图导出和撤销。
+- 支持 PNG、JPEG 混合图片包，可按索引预览、导出和替换图片，保留目标格式与尺寸。
 - 等比居中、拉伸、等比裁剪、要求尺寸一致；启动 Logo 转换为源图尺寸和 BMP。
 - 主题色多选编辑，保留各记录 Alpha；自定义 GUID、Section Type 与 FlashBack 文件名。
 - 构建修改清单、反向提取验证和 SHA256 报告。

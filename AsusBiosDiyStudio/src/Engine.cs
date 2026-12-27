@@ -102,7 +102,7 @@ namespace AsusBiosDiyStudio
         public void SelfTest()
         {
             Require(Node); Require(Extract); Require(Replace);
-            string[] scripts = { "unpack_asus_ui_bundle.mjs", "replace_ui_bundle_images.mjs",
+            string[] scripts = { "ui_bundle.mjs", "unpack_asus_ui_bundle.mjs", "replace_ui_bundle_images.mjs",
                 "inventory_amitse_diy_colors.mjs", "patch_amitse_diy_colors.mjs" };
             foreach (string script in scripts) Require(Path.Combine(Scripts, script));
             Run(Node, new[] { "--version" }, "检查内置运行环境");
@@ -310,6 +310,7 @@ namespace AsusBiosDiyStudio
                     Path.Combine(project.WorkDirectory, "stage-" + (++stage) + ".CAP"), "写入 AMITSE 主题色");
             }
 
+            if (project.UiReplacements.Count > 0) current = PreserveNonBiosRegions(project, current);
             File.Copy(current, finalCap, false);
             if (expectedUi != null) VerifyExtracted(finalCap, project.Settings.UiGuid, project.Settings.UiType, expectedUi, "verify-ui", project.WorkDirectory, "UI 图片包");
             if (expectedBoot != null) VerifyExtracted(finalCap, project.Settings.BootGuid, project.Settings.BootType, expectedBoot, "verify-boot", project.WorkDirectory, "启动 Logo");
@@ -339,9 +340,11 @@ namespace AsusBiosDiyStudio
         public string CreateUiReplacement(DiyProject project, int index, string inputImage, ImageFitMode mode)
         {
             UiImageEntry target = project.SourceImages.First(i => i.Index == index);
-            string output = Path.Combine(project.WorkDirectory, "replacements", "ui-" + index.ToString("D4") + ".png");
+            string extension = Path.GetExtension(target.FilePath);
+            string output = Path.Combine(project.WorkDirectory, "replacements", "ui-" + index.ToString("D4") + extension);
             Directory.CreateDirectory(Path.GetDirectoryName(output));
-            ImageTransformer.Transform(inputImage, output, target.Width, target.Height, mode, ImageFormat.Png);
+            ImageTransformer.Transform(inputImage, output, target.Width, target.Height, mode,
+                extension == ".jpg" ? ImageFormat.Jpeg : ImageFormat.Png);
             project.UiReplacements[index] = output;
             return output;
         }
@@ -371,6 +374,34 @@ namespace AsusBiosDiyStudio
         {
             try { return Extract(cap, guid, type, name, work, label); }
             catch (Exception ex) { _log("提示：" + label + "未成功，将跳过该项验证。" + ex.Message); return null; }
+        }
+
+        private string PreserveNonBiosRegions(DiyProject project, string modified)
+        {
+            // UEFIReplace can erase non-empty data between the Intel ME and BIOS regions.
+            // Generate the report next to a private copy, never next to the user's CAP.
+            string original = Path.Combine(project.WorkDirectory, "layout.CAP");
+            File.Copy(project.SourceCap, original, true);
+            _tools.Run(_tools.Extract, new[] { original, "report" }, "检查源固件区域");
+            string[] lines = File.ReadAllLines(original + ".report.txt");
+            if (!lines.Any(line => Regex.IsMatch(line, @"^\s*Image\s*\|\s*Intel\s*\|"))) return modified;
+
+            var regions = lines.Select(line => Regex.Match(line,
+                @"^\s*Region\s*\|\s*BIOS\s*\|\s*([0-9A-Fa-f]+)\s*\|\s*([0-9A-Fa-f]+)\s*\|"))
+                .Where(match => match.Success).ToArray();
+            if (regions.Length != 1) throw new InvalidOperationException("无法唯一确定 Intel BIOS 区域。");
+            int start = Convert.ToInt32(regions[0].Groups[1].Value, 16);
+            int size = Convert.ToInt32(regions[0].Groups[2].Value, 16);
+            byte[] data = File.ReadAllBytes(modified);
+            if (start < 4096 || size <= 0 || start > data.Length - size || new FileInfo(original).Length != data.Length)
+                throw new InvalidOperationException("Intel BIOS 区域或固件大小异常。");
+            using (FileStream output = File.OpenWrite(original))
+            {
+                output.Position = start;
+                output.Write(data, start, size);
+            }
+            _log(string.Format("已保留 Intel BIOS 区域以外的原始数据，区域起点 0x{0:X}，长度 0x{1:X}。", start, size));
+            return original;
         }
 
         private string Replace(string input, string guid, string type, string body, string output, string label)
@@ -486,10 +517,11 @@ namespace AsusBiosDiyStudio
             {
                 if (mode == ImageFitMode.Exact && (source.Width != width || source.Height != height))
                     throw new InvalidOperationException(string.Format("图片必须正好是 {0}x{1}。", width, height));
-                using (Bitmap target = new Bitmap(width, height, format.Guid == ImageFormat.Bmp.Guid ? PixelFormat.Format24bppRgb : PixelFormat.Format32bppArgb))
+                bool transparent = format.Guid == ImageFormat.Png.Guid;
+                using (Bitmap target = new Bitmap(width, height, transparent ? PixelFormat.Format32bppArgb : PixelFormat.Format24bppRgb))
                 using (Graphics graphics = Graphics.FromImage(target))
                 {
-                    graphics.Clear(format.Guid == ImageFormat.Bmp.Guid ? Color.Black : Color.Transparent);
+                    graphics.Clear(transparent ? Color.Transparent : Color.Black);
                     graphics.CompositingQuality = CompositingQuality.HighQuality;
                     graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     graphics.SmoothingMode = SmoothingMode.HighQuality;

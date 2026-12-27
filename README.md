@@ -4,8 +4,8 @@
 
 ## 可以编辑
 
-- 浏览 BIOS UI 图片包中的全部 PNG 资源及索引；
-- 选择任意索引，替换为自己的 PNG/BMP/JPG；
+- 浏览和导出 BIOS UI 图片包中的 PNG、JPEG 资源，保留原始索引；
+- 使用自己的 PNG/BMP/JPG 替换图片，按目标资源的格式和尺寸写回；
 - 从另一份参考 BIOS 复制同索引图片；
 - 等比居中、拉伸、等比裁剪或要求尺寸完全一致；
 - 替换启动 Logo，并自动转换为源 Logo 的像素尺寸；
@@ -31,7 +31,7 @@
 
 ## 下载
 
-请从 [v2.0.0 发布页](https://github.com/Lauk1z/AsusBiosDiyStudio/releases/tag/v2.0.0) 下载 Windows x64 便携包，并使用发布页提供的 `SHA256SUMS.txt` 校验文件完整性。
+请从 [v2.0.1 发布页](https://github.com/Lauk1z/AsusBiosDiyStudio/releases/tag/v2.0.1) 下载 Windows x64 便携包，并使用发布页提供的 `SHA256SUMS.txt` 校验文件完整性。
 包内包含 .NET、Windows App SDK 运行库、Node.js 和 UEFI 工具；不包含主板 BIOS 固件。
 旧版 WinForms 便携包仍保留在 [v1.0.0 发布页](https://github.com/Lauk1z/AsusBiosDiyStudio/releases/tag/v1.0.0)。
 
